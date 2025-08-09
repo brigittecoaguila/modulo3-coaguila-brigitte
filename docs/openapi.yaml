@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: SistemaReservas API
+  version: 1.0.0
+paths:
+  /api/usuarios:
+    post:
+      summary: Crear usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string }
+                email:  { type: string, format: email }
+                rol:    { type: string, enum: [ADMIN, USER] }
+              required: [nombre, email, rol]
+      responses:
+        "201": { description: Creado }
+        "400": { description: Email ya registrado / datos inválidos }
+  /api/reservas:
+    post:
+      summary: Crear reserva
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuarioId: { type: integer, format: int64 }
+                recurso:   { type: string }
+                inicio:    { type: string, format: date-time }
+                fin:       { type: string, format: date-time }
+              required: [usuarioId, recurso, inicio, fin]
+      responses:
+        "201": { description: Creada }
+        "400": { description: Regla de negocio (solape/horas) }
+  /api/reservas/{id}:
+    delete:
+      summary: Cancelar reserva
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204": { description: Cancelada }
+        "400": { description: No existe / inválido }
